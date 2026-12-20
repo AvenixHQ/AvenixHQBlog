@@ -9,7 +9,7 @@ const POSTS_PER_PAGE = 5
 
 export const generateStaticParams = async () => {
   const tagCounts = tagData as Record<string, number>
-  return Object.keys(tagCounts).flatMap((tag) => {
+  const paths = Object.keys(tagCounts).flatMap((tag) => {
     const postCount = tagCounts[tag]
     const totalPages = Math.max(1, Math.ceil(postCount / POSTS_PER_PAGE))
     return Array.from({ length: totalPages }, (_, i) => ({
@@ -17,6 +17,8 @@ export const generateStaticParams = async () => {
       page: (i + 1).toString(),
     }))
   })
+  // Static export fails on an empty list (no published tags), so emit a placeholder that 404s
+  return paths.length ? paths : [{ tag: '_', page: '1' }]
 }
 
 export default async function TagPage(props: { params: Promise<{ tag: string; page: string }> }) {
