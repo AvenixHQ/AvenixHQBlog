@@ -30,18 +30,22 @@ type Namespace = {
 }
 
 const visitorWorker = {
-  async fetch(request: Request, env: { PRESENCE: Namespace }) {
+  async fetch(
+    request: Request,
+    env: { PRESENCE: Namespace; ASSETS: { fetch(request: Request): Promise<Response> } }
+  ) {
+    const url = new URL(request.url)
+    if (url.pathname !== '/api/visitors') return env.ASSETS.fetch(request)
     const origin = request.headers.get('Origin')
-    if (origin !== 'https://avenixhq.in' && origin !== 'https://www.avenixhq.in')
-      return new Response(null, { status: 403 })
+    if (origin !== url.origin) return new Response(null, { status: 403 })
     if (request.method !== 'POST') return new Response(null, { status: 405 })
     if (request.headers.get('Content-Length') !== '32') return new Response(null, { status: 400 })
-    const room = env.PRESENCE.get(env.PRESENCE.idFromName('avenixhq'))
+    const production = ['avenixhq.in', 'www.avenixhq.in'].includes(url.hostname)
+    const room = env.PRESENCE.get(env.PRESENCE.idFromName(production ? 'avenixhq' : url.host))
     const result = await room.fetch(request)
     return new Response(result.body, {
       status: result.status,
       headers: {
-        'Access-Control-Allow-Origin': origin,
         'Content-Type': 'application/json',
         'Cache-Control': 'no-store',
       },

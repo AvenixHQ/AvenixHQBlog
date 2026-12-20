@@ -1,0 +1,18 @@
+name = "avenixhq-blog"
+main = "scripts/visitor-worker.ts"
+compatibility_date = "2025-10-01"
+workers_dev = true
+
+[assets]
+directory = "./out"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/visitors"]
+
+[[durable_objects.bindings]]
+name = "PRESENCE"
+class_name = "Presence"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Presence"]
