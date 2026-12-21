@@ -1,0 +1,47 @@
+---
+title: 'Vibe coding is fast, but you still need a procedure'
+date: '2026-12-21'
+tags: ['ai', 'claude-code', 'workflow']
+draft: false
+summary: 'How I use Claude Code with an agents workflow: one rulebook, a contract before code, subagents for legwork, and a council of reviewers.'
+---
+
+I have been using Claude Code with an agents workflow for a while now, and honestly a lot of the things I used to do manually, like reading code, planning, reviewing and testing, are now done by agents. But in a world where you can basically vibe code anything, you still need a proper procedure. Otherwise you are just shipping code you don't trust. Here is how I do it.
+
+## One rulebook: AGENTS.md
+
+At the root of my repo there is one file, AGENTS.md. This is the rulebook for every agent. CLAUDE.md has nothing in it except one line, `@AGENTS.md`, so Claude and any other tool read the same rules. If some folder needs extra rules it gets its own AGENTS.md, but it can only add rules. It can't weaken the root one.
+
+## No code before a contract
+
+Before writing a single line, the agent has to read the existing code, trace the flow end to end and then write a small contract:
+
+- What is the goal?
+- What is the root cause, if it's a bug?
+- Which files will change?
+- What should never break?
+- How will we test it?
+
+This is basically my HLD and LLD. HLD for the boundaries and data flow, LLD for the functions and edge cases. And if the task can be read in two ways, the agent stops and asks me one question. It doesn't guess.
+
+## Subagents do the legwork
+
+The main agent doesn't do everything itself. An Explore agent goes and searches the codebase, a Plan agent drafts the design, and the main agent just takes the conclusion. This keeps the main context clean and focused.
+
+## The council
+
+This is the part I like the most. Once the code is written I don't let the same agent review its own work. A council of reviewer agents runs in parallel, each with one particular role. Tester/QA is always there, then specialists based on the risk, like architecture, security or UX.
+
+- They are read-only.
+- They don't see each other's answers.
+- Every finding has to come with evidence and a label: BLOCKER, HIGH, MEDIUM or LOW.
+
+The main agent fixes the findings, and only the reviewer who raised a serious one can close it.
+
+## MCPs and memory
+
+I have connected MCPs like Figma for designs and Atlassian for Jira and Confluence, so the agent picks up context directly from there instead of me copy pasting. There is also a small memory folder where it remembers decisions, like things I already rejected, so it doesn't suggest them again.
+
+## That's it
+
+Vibe coding gives you speed, procedure gives you trust. You need both.
