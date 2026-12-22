@@ -1,0 +1,47 @@
+---
+title: 'Figma to code with MCP: what works and what I still fix by hand'
+date: '2026-12-22'
+tags: ['ai', 'figma', 'mcp', 'workflow']
+draft: false
+summary: 'What MCP is, how I use the Figma MCP with Claude Code, what works and what I still fix by hand.'
+---
+
+I connected Figma to Claude Code using MCP and it saves me a lot of time. It is not perfect tho, so here is what works and what I still fix myself.
+
+## What is MCP
+
+MCP means Model Context Protocol. Simple way to understand it, it is like a USB port for AI. Normally the AI can only see what you paste in the chat. With MCP you plug a tool into it, like Figma or Jira, and the AI can go and read things from there by itself. So no more screenshots and copy paste.
+
+## What works
+
+- The layout is mostly right in first try, frames, nesting, auto layout
+- Colors, font sizes and spacing come from the real design, not guessed from a screenshot
+- Text and icons come from the file so less typos
+- I just paste the link and agent starts, no long explaining
+
+## What I still fix by hand
+
+- It doesn't know my components, sometimes it makes a new button even when I already have one. Output is a reference not final code
+- Hard coded colors and pixels instead of my theme tokens
+- Responsive, Figma frame is one screen size so mobile and tablet I have to decide
+- Hover, focus, loading, empty and error states, design only shows the happy path
+- Accessibility, labels and keyboard stuff, manual check
+
+## Where I find design ideas: Vibrant Design
+
+Before I even open Figma I need to know what I want. For that I use [Vibrant Design](https://vibrant.design). It is a website with design inspiration from the best of the internet, they have websites, sections like hero, pricing, bento, footer, launch videos and UI shots. You can filter by section so if I am making a pricing part I just open pricing and see how others did it. There is also a "Surprise me" button which is fun.
+
+![Vibrant Design homepage, my design reference](/static/images/vibrant-design.png)
+
+I keep this screenshot as my design reference. I take the idea from there, make it in Figma, then Figma MCP gives it to the agent.
+
+## My small procedure
+
+1. Find reference (Vibrant Design)
+2. Make the design in Figma
+3. Give the Figma link to the agent, and write the contract first, which components to reuse, which files change
+4. Review the code, then check states and mobile myself
+
+## That's it
+
+Figma MCP gets me most of the way fast, but the last part is still mine, reuse, responsive, states and accessibility. Treat the output like a good first draft.
