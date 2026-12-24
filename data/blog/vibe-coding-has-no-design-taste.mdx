@@ -1,0 +1,52 @@
+---
+title: "Why vibe coding can't give your website good design taste"
+date: '2026-12-24'
+tags: ['ai', 'design', 'workflow']
+draft: false
+summary: 'AI can build a clean website in minutes, but it looks like every other AI website. Why that happens, and which part you still have to do yourself.'
+---
+
+Ask any AI agent to "build a modern landing page" and you already know what comes back. Big centered heading, purple gradient, two buttons, three cards with icons, rounded corners on everything. It works and it is clean, but you have seen it a hundred times.
+
+The code is fine. What's missing is taste, and you can't get that from a prompt like "make it beautiful".
+
+## You get the average
+
+A model learns from a huge number of websites. If you don't tell it exactly what you want, it gives you the most common answer. For code that is mostly good, because the common way to write a login form is usually a safe way.
+
+For design it is a problem. The most common layout is, by definition, the one everybody already has.
+
+The purple is a good example. In 2025 the creator of Tailwind CSS [joked on X](https://news.aibase.com/news/20365) that he was sorry for making the Tailwind UI buttons indigo years ago, because now every AI generated UI is indigo too. Nobody can prove that is the whole reason, but it makes sense. One default color got copied everywhere, and then AI learned from the copies.
+
+## Taste is mostly saying no
+
+Good design is a lot of small decisions. This section doesn't need cards. This heading is too loud. Remove that animation, it does nothing.
+
+AI does the opposite. Ask for a better page and it usually adds more: another gradient, another badge, another section with fake testimonials. It almost never says "this page needs less".
+
+## It doesn't know who the page is for
+
+A site for a law firm, a game studio and a security blog should not look the same. The difference comes from knowing the people who will visit, what they trust and what they are tired of seeing.
+
+You know that. The agent only knows it if you say it, and most prompts don't. "Modern and clean" describes almost every website, so it tells the agent nothing.
+
+## "Make it pop" is not feedback
+
+With a bug, the agent can run a test and see if it is fixed. Design has no test like that. Even if the agent takes a screenshot, it can catch overlapping text or bad contrast, but it can't be sure the page feels right for your brand.
+
+So somebody has to look at it and say what is wrong. If you can't explain why a page feels off, the agent can't fix it. It will just give you a different version of off.
+
+## What you can do about it
+
+You can still use AI to build a good looking website. You just have to bring the taste yourself:
+
+1. **Collect references first.** Save real websites you like and write down why you like each one. I use [Vibrant Design](https://vibrant.design) for this.
+2. **Decide the basics before any code.** Pick one or two fonts, a small color palette and a spacing scale. Put them in your theme and tell the agent to use only those.
+3. **Say what you don't want.** "No gradients, no icon cards, no centered hero" helps more than "make it unique".
+4. **Give it a design, not a feeling.** Even a rough Figma frame is better than a paragraph of adjectives. I wrote about that in [Figma to code with MCP](/blog/figma-to-code-with-mcp).
+5. **Use real content.** A layout made around placeholder text usually breaks when the real words come in.
+6. **Remove things at the end.** Go section by section and ask what happens if this is gone. If the answer is nothing, delete it.
+
+## That's it
+
+Vibe coding made building a website cheap, so a clean page doesn't impress anyone now. What people notice is the choices behind it, and those still have to come from you.
