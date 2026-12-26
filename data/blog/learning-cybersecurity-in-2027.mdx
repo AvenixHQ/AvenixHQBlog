@@ -1,0 +1,61 @@
+---
+title: "What I'm learning in cybersecurity in 2027"
+date: '2026-12-26'
+tags: ['cybersecurity', 'soc', 'learning']
+draft: false
+summary: 'I work in a SOC. These are the four things I want to get better at in 2027, and what I am leaving out on purpose.'
+---
+
+I work in a SOC, which means Security Operations Center. Simple way to understand it, it is the team that watches the alerts and decides which ones are a real problem.
+
+There is always something new to learn in security, and that is the trap. You start ten things and finish none. So for 2027 I picked four, and all of them should help me with the same job: look at an alert and understand what really happened.
+
+## 1. Reading logs without waiting for the alert
+
+An alert is only somebody's rule saying "this looks strange". The real story is in the logs around it.
+
+Take failed logins on Windows, event ID 4625. One of them is a typo. Two hundred of them on one account could be somebody guessing the password, or just an old service still using the previous one. If there is a successful login (4624) right after, from the same source, now it is a different conversation.
+
+The alert can look the same in all of these cases. What changes is what you check next, and I want to get faster at that.
+
+## 2. Knowing what normal looks like
+
+You can't spot strange if you don't know normal. PowerShell running on a machine is not suspicious, admins use it every day. PowerShell started by a Word document is a very different thing.
+
+So I want to go deeper into Windows: which process starts which, what runs at login, and what a healthy machine looks like on a boring day.
+
+## 3. Writing detections
+
+Closing the same false positive every day teaches you nothing after the first week. Fixing the rule behind it does.
+
+I want to write my own detections and map them to [MITRE ATT&CK](https://attack.mitre.org), which is a public list of the techniques attackers use. I also want to learn [Sigma](https://sigmahq.io), because you write the rule once and can convert it for different SIEMs.
+
+The hard part is the balance. If the rule is too loose, nobody reads the alerts. If it is too strict, it misses the attack.
+
+## 4. Writing better notes
+
+This one is not technical, but I think it is underrated. Somebody else has to read your ticket at 3 AM and understand it without calling you.
+
+What happened, what I checked, what I found, and why I closed or escalated it. If those four are clear, the next person doesn't have to start from zero.
+
+## How I'll practice
+
+Reading alone won't do it, so the plan is a small home lab: one Windows machine, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) for better logs, and [Wazuh](https://wazuh.com), which is free and open source, to collect them.
+
+Then the same loop every time:
+
+1. Run one attack technique in the lab.
+2. Find it in the logs.
+3. Write a detection for it.
+4. Do normal work on the machine and see if the rule fires when it shouldn't.
+5. Write down what I learned.
+
+The useful ones will become posts here. Everything will come from my own lab, never from work.
+
+## What I'm not learning this year
+
+Malware reverse engineering, exploit development and cloud security. All of them are interesting, and all of them need months of proper focus. I would rather be good at four things than know a little about seven.
+
+## That's it
+
+The goal for 2027 is simple. When an alert comes in, I want to explain what happened, not just close it. I'll come back to this post in the middle of the year and see how much of it I really did.
