@@ -1,3 +1,7 @@
+// Google Analytics 4 Measurement ID (G-XXXXXXXXXX). It is public, so it is safe to commit.
+// NEXT_GA_ID overrides it. Leave both empty to turn Google Analytics off.
+const googleAnalyticsId = process.env.NEXT_GA_ID || 'G-9VWDR4R0YE'
+
 /** @type {import("pliny/config").PlinyConfig } */
 const siteMetadata = {
   title: 'AvenixHQ',
@@ -35,9 +39,7 @@ const siteMetadata = {
     // posthogAnalytics: {
     //   posthogProjectApiKey: '', // e.g. 123e4567-e89b-12d3-a456-426614174000
     // },
-    // googleAnalytics: {
-    //   googleAnalyticsId: '', // e.g. G-XXXXXXX
-    // },
+    ...(googleAnalyticsId && { googleAnalytics: { googleAnalyticsId } }),
   },
   newsletter: {
     // supports mailchimp, buttondown, convertkit, klaviyo, revue, emailoctopus, beehive
