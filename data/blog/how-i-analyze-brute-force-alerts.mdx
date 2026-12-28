@@ -1,0 +1,97 @@
+---
+title: 'How I analyze brute force alerts in a SIEM'
+date: '2026-12-28'
+tags: ['cybersecurity', 'soc', 'siem']
+draft: false
+summary: 'The steps I follow when a brute force alert comes in: what to check first, the one question that matters most, and how to tell an attack from an old saved password.'
+---
+
+Brute force is one of the most common alerts you will see in a SIEM. Most of the time it is nothing, and that is exactly why it is easy to close it too fast.
+
+Here is how I go through one. I use Windows logs for the examples, but the same questions work for VPN, email or any web login. Nothing here is from a real case.
+
+## 1. Read the rule first
+
+Before looking at the logs, check what made the alert fire. "Brute force detected" can mean 10 failed logins in 5 minutes or 100 in one day. It can count per user, per IP or both.
+
+If you don't know what the rule counts, you don't know what the alert is telling you.
+
+## 2. Find out which type it is
+
+Look at how many accounts and how many sources are involved:
+
+| What you see                                      | What it probably is |
+| ------------------------------------------------- | ------------------- |
+| One account, many passwords                       | Brute force         |
+| Many accounts, a few tries each                   | Password spraying   |
+| Many accounts, usually one try each, on a website | Credential stuffing |
+
+Spraying is the sneaky one. Each account fails only once or twice, so nobody gets locked out and a rule that counts per user can miss it. MITRE ATT&CK keeps all of these under [T1110](https://attack.mitre.org/techniques/T1110/).
+
+## 3. Check the Logon Type
+
+On Windows a failed login is [event ID 4625](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625). The Logon Type field inside it is a number that says how somebody tried to log in:
+
+| Logon Type | Name              | What it means in simple words                               |
+| ---------- | ----------------- | ----------------------------------------------------------- |
+| 2          | Interactive       | Somebody at the keyboard of that machine                    |
+| 3          | Network           | Over the network, like a shared folder                      |
+| 4          | Batch             | A scheduled task                                            |
+| 5          | Service           | A Windows service starting with its account                 |
+| 7          | Unlock            | Unlocking a locked screen                                   |
+| 8          | NetworkCleartext  | Over the network, password sent in clear text               |
+| 10         | RemoteInteractive | Remote desktop (RDP)                                        |
+| 11         | CachedInteractive | Login with saved credentials, without the domain controller |
+
+For brute force I look at 3 and 10 first, because those come from another machine. Many failures with type 4 or 5 usually point to a task or service with an old password. Type 2 or 7 is often just a person typing it wrong.
+
+Be careful with RDP. With Network Level Authentication the failed tries usually show up as type 3, not 10. So don't rule out remote desktop only because you see a 3.
+
+In a domain, look at the domain controllers also. Failed Kerberos logins are there as 4771, and NTLM ones as 4776. These two don't have a Logon Type, so use the account and the source instead.
+
+## 4. Check where it comes from
+
+- **Outside IP:** check its reputation, but don't trust it blindly. A clean IP can still be an attacker, and a bad one can be a shared VPN.
+- **Inside IP:** don't relax because it is internal. It can be a broken service, or a machine that is already compromised and trying to move further.
+- **No IP at all:** it happens in 4625. Use the workstation name and the other logs around that time.
+
+Two mistakes to avoid here. Don't stop at the time of the alert, because the success can come an hour later. And don't search only the attacking IP, because somebody who found the password can log in from a different one.
+
+## 6. If there was a success, look at what came next
+
+A success after many failures is not proof yet. The user could have remembered the password on the last try. So look at what the account did after:
+
+- Did it log in to machines it never used before?
+- Did it get admin rights in that session (4672), and is that normal for this account?
+- Was a new user created (4720) or added to a group (4728, 4732)?
+- Did any strange process start?
+
+If you can, ask the user through a channel you trust, like a phone call. Don't use email if the mailbox could be the thing that was taken.
+
+## When it is not an attack
+
+These cause a lot of brute force alerts:
+
+- A service or scheduled task still using the old password.
+- A phone trying to sync mail after a password change.
+- A saved password on a mapped drive.
+- A vulnerability scan that somebody planned.
+
+The usual sign is that it is too regular. Same account, same machine, every few minutes, day and night. Then check if the password was changed just before it started. If yes, you probably have your answer, but still confirm it and get the source fixed. Otherwise the same alert is back tomorrow.
+
+## How I decide
+
+| What I found                               | What I do                                        |
+| ------------------------------------------ | ------------------------------------------------ |
+| Old password, source confirmed             | Close it, and ask the owner to fix the source    |
+| Real attempts from outside, no success     | Block the source, check why the login is exposed |
+| Success, and I can't explain it            | Escalate right away                              |
+| Attempts from an inside machine, no reason | Escalate, and check that machine                 |
+
+For a real compromise, resetting the password is not enough. Active sessions have to be closed too, otherwise the attacker can stay logged in. Who does that depends on your team's process.
+
+Then I write the note: what fired, what I checked, what I found and why I closed or escalated it.
+
+## That's it
+
+Counting the failures is the SIEM's job. Mine is to find out who was trying, if they got in, and what they did after. If you can answer those three, you can close the alert and sleep fine.
